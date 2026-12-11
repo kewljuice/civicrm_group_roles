@@ -6,6 +6,7 @@ use Drupal;
 use Drupal\civicrm\Civicrm;
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\user\RoleInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -131,8 +132,8 @@ class CivicrmGroupRoleRuleForm extends EntityForm {
    *   Role options.
    */
   protected function getRoles() {
-    $roles = user_roles(TRUE);
-    unset($roles['authenticated']);
+    $roles = $this->entityTypeManager->getStorage('user_role')->loadMultiple();
+    unset($roles[RoleInterface::ANONYMOUS_ID], $roles[RoleInterface::AUTHENTICATED_ID]);
     return array_map(function ($role) {
       /** @var \Drupal\user\Entity\Role $role */
       return $role->get('label');
